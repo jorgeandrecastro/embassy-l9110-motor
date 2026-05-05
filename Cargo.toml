@@ -1,0 +1,44 @@
+# Copyright (C) 2026 Jorge Andre Castro
+# GPL-2.0-or-later
+
+[package]
+name          = "embassy-l9110-motor"
+version       = "0.1.0"
+edition       = "2024"
+authors       = ["Jorge Andre Castro <georgeandrec@gmail.com>"]
+description   = "Driver asynchrone no_std pour le pont en H L9110, permettant le contrôle de vitesse et de direction de moteurs DC avec Embassy."
+readme        = "README.md"
+license       = "GPL-2.0-or-later"
+repository    = "https://github.com/jorgeandrecastro/embassy-l9110-motor"
+documentation = "https://docs.rs/embassy-l9110-motor"
+keywords      = ["embassy", "pwm", "motor", "l9110", "robotics"]
+categories    = ["embedded", "no-std", "hardware-support"]
+
+[lib]
+name = "embassy_l9110_motor"
+path = "src/lib.rs"
+
+[dependencies]
+# HAL Embassy pour la gestion des périphériques PWM et GPIO du RP2040/RP2350
+embassy-rp = { version = "0.10" }
+# Framework de logging optionnel (v0.3 requis pour la stabilité avec Embassy)
+defmt      = { version = "1.0", optional = true }
+
+[features]
+default = []
+
+# Passerelles matérielles (Pass-through) permettant à l'utilisateur final 
+# de lier le driver à l'architecture exacte de sa cible (Pico 1 ou Pico 2).
+rp2040  = ["embassy-rp/rp2040"]
+rp235xa = ["embassy-rp/rp235xa"]
+rp235xb = ["embassy-rp/rp235xb"]
+
+# Activation du support de débug et de formatage des erreurs via defmt
+defmt   = ["dep:defmt"]
+
+[profile.release]
+opt-level     = "z"     # Optimisation stricte pour minimiser l'empreinte mémoire (Flash)
+lto           = true    # Link-Time Optimization pour éliminer le code mort entre les crates
+codegen-units = 1       # Contraint la génération à une seule unité pour maximiser l'efficacité LTO
+panic         = "abort" # Pas de unwinding (déroulement de pile), obligatoire en bare-metal
+strip         = true    # Nettoie le binaire de tous les symboles de debug inutiles en production
