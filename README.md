@@ -85,7 +85,7 @@ Dans la section `[dependencies]`, importez la HAL Embassy et ce driver (ici conf
 embassy-rp = { version = "0.10" }
 
 # Le driver L9110 de l'écosystème Eagle
-embassy-l9110-motor = "0.1.0"
+embassy-l9110-motor = "0.2.0"
 
 # Framework de logging moderne v1.0
 defmt      = { version = "1.0", optional = true }

@@ -3,7 +3,7 @@
 
 [package]
 name          = "embassy-l9110-motor"
-version       = "0.1.0"
+version       = "0.2.0"
 edition       = "2024"
 authors       = ["Jorge Andre Castro <georgeandrec@gmail.com>"]
 description   = "Driver asynchrone no_std pour le pont en H L9110, permettant le contrôle de vitesse et de direction de moteurs DC avec Embassy."
@@ -42,3 +42,10 @@ lto           = true    # Link-Time Optimization pour éliminer le code mort ent
 codegen-units = 1       # Contraint la génération à une seule unité pour maximiser l'efficacité LTO
 panic         = "abort" # Pas de unwinding (déroulement de pile), obligatoire en bare-metal
 strip         = true    # Nettoie le binaire de tous les symboles de debug inutiles en production
+
+
+[package.metadata.docs.rs]
+default-target = "thumbv8m.main-none-eabihf"
+targets = ["thumbv8m.main-none-eabihf"]
+no-default-features = true
+features = ["rp235xa"]
