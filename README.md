@@ -1,70 +1,70 @@
-# embassy-l9110-motor
+# hazard3-l9110-motor
 
-[![Crates.io](https://img.shields.io/crates/v/embassy-l9110-motor.svg)](https://crates.io/crates/embassy-l9110-motor)
-[![Documentation](https://img.shields.io/docsrs/embassy-l9110-motor/latest.svg)](https://docs.rs/embassy-l9110-motor)
-[![License](https://img.shields.io/crates/l/embassy-l9110-motor.svg)](LICENSE)
+[![Crates.io](https://img.shields.io/crates/v/hazard3-l9110-motor.svg)](https://crates.io/crates/hazard3-l9110-motor)
+[![Documentation](https://img.shields.io/docsrs/hazard3-l9110-motor/latest.svg)](https://docs.rs/hazard3-l9110-motor)
+[![License](https://img.shields.io/crates/l/hazard3-l9110-motor.svg)](LICENSE)
 
-**Driver asynchrone `no_std` pour le contrôle de moteurs DC via le pont en H L9110.**
+**A `no_std` asynchronous driver for controlling DC motors through the L9110 H-bridge.**
 
-Conçu spécifiquement pour l'écosystème [Embassy](https://embassy.dev), ce driver permet de contrôler finement la vitesse et le sens de rotation de petits moteurs ou ventilateurs, de manière sécurisée et sans surcharge processeur sur puces RP2040 et RP2350.
-
----
-
-## ⚡ Caractéristiques
-
-- **Contrôle Matériel Précis** : Exploitation directe des périphériques PWM natifs pour un ajustement linéaire de la vitesse.
-- **Direction Bidirectionnelle** : Gestion transparente de la marche avant, de la marche arrière et du freinage d'urgence.
-- **Zéro Allocation & Zéro Unsafe** : Idéal pour les systèmes embarqués critiques à haute performance.
-- **Agnostique** : Totalement compatible avec n'importe quel microcontrôleur supporté par la HAL `embassy-rp`.
+Designed for embedded RP2040 and RP2350 targets, this driver supports both the upstream Embassy RP HAL and the Hazard3 RP HAL. It provides precise speed and bidirectional control for small motors and fans without dynamic allocation or unsafe code.
 
 ---
 
-## 📦 Configuration matérielle (Exemple RP2350 / Pico 2)
+## Features
 
-Le module L9110 nécessite deux broches de contrôle PWM. Pour une stabilité maximale, utilisez deux sorties configurées de façon à éviter les conflits de tranches PWM.
+- **Precise hardware control**: Direct use of native PWM peripherals for linear speed adjustment.
+- **Bidirectional operation**: Forward, reverse, stop, and passive braking.
+- **No allocation or unsafe code**: Suitable for resource-constrained embedded systems.
+- **Dual HAL support**: Choose the upstream `embassy-rp` HAL or the `hazard3-rp` HAL.
 
-| Broche L9110 | Broche Pico 2 | Fonction |
+---
+
+## Hardware configuration (RP2350 / Pico 2 example)
+
+The L9110 module requires two PWM control pins. For the best stability, use two outputs configured to avoid PWM slice conflicts.
+
+| L9110 pin | Pico 2 pin | Function |
 | :--- | :--- | :--- |
-| **IA** | **GP20** (Slice 2, canal A) | Contrôle vitesse / Sens A |
-| **IB** | **GP21** (Slice 2, canal B) | Contrôle vitesse / Sens B |
-| **VCC** | **VBUS (5V)** ou **3.3V** | Alimentation de puissance du moteur |
-| **GND** | **GND** | Masse commune obligatoirement reliée au Pico |
+| **IA** | **GP20** (Slice 2, channel A) | Speed control / direction A |
+| **IB** | **GP21** (Slice 2, channel B) | Speed control / direction B |
+| **VCC** | **VBUS (5V)** or **3.3V** | Motor power supply |
+| **GND** | **GND** | Common ground, connected to the Pico |
 
 ---
 
-## 🚀 Exemple d'Utilisation
+## Usage example
 
-Ajoutez ceci à votre application :
+Add this to your application:
 
 ```rust
-use embassy_l9110_motor::{L9110Motor, Direction};
-use embassy_rp::pwm::{Config as PwmConfig, Pwm};
+use hazard3_l9110_motor::{L9110Motor, Direction};
+use hazard3_rp::pwm::{Config as PwmConfig, Pwm};
 
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
     let p = embassy_rp::init(Default::default());
 
-    // 1. Initialisation de la configuration PWM
+    // 1. Initialize the PWM configuration.
     let mut pwm_config = PwmConfig::default();
-    pwm_config.top = 0xFFFF; // Résolution maximale (16-bits)
+    pwm_config.top = 0xFFFF; // Maximum 16-bit resolution
 
-    // 2. Initialisation des deux canaux PWM du RP2350
+    // 2. Initialize the two RP2350 PWM channels.
     let pwm_ia = Pwm::new_output_a(p.PWM_SLICE2, p.PIN_20, pwm_config.clone());
     let pwm_ib = Pwm::new_output_b(p.PWM_SLICE2, p.PIN_21, pwm_config);
 
-    // 3. Instanciation du driver
+    // 3. Create the motor driver.
     let mut motor = L9110Motor::new(pwm_ia, pwm_ib, 0xFFFF);
 
     loop {
-        // Avancer à 75% de la vitesse maximale pendant 2 secondes
+        // Run forward at 75% speed for 2 seconds.
         motor.set_speed(0.75, Direction::Forward).unwrap();
         embassy_time::Timer::after_secs(2).await;
 
-        // Arrêt d'urgence (frein) pendant 1 seconde
+        // Stop and brake for 1 second.
         motor.stop();
         embassy_time::Timer::after_secs(1).await;
 
-        // Reculer à 50% de la vitesse pendant 2 secondes
+        // Run in reverse at 50% speed for 2 seconds.
         motor.set_speed(0.50, Direction::Reverse).unwrap();
         embassy_time::Timer::after_secs(2).await;
     }
@@ -72,28 +72,33 @@ async fn main(spawner: Spawner) {
 ```
 ---
 
-## 🚀 Quick Start (Configuration de votre Cargo.toml)
+## Quick start (Cargo.toml)
 
-Pour intégrer ce driver dans votre propre application de robotique, configurez votre fichier `Cargo.toml` comme suit. 
+To use this driver in your application, configure your `Cargo.toml` as follows.
 
-### 1. Ajoutez les dépendances
-Dans la section `[dependencies]`, importez la HAL Embassy et ce driver (ici configuré pour pointer directement vers votre dépôt GitHub) :
+### Hazard3 RP HAL
 
 ```toml
 [dependencies]
-# HAL Embassy pour la gestion des périphériques PWM et GPIO
-embassy-rp = { version = "0.10" }
-
-# Le driver L9110 de l'écosystème Eagle
-embassy-l9110-motor = "0.2.0"
-
-# Framework de logging moderne v1.0
-defmt      = { version = "1.0", optional = true }
+hazard3-rp = { version = "0.2" }
+hazard3-l9110-motor = { version = "0.2", default-features = false, features = ["hal-hazard3", "rp235xa"] }
+defmt = { version = "1.0", optional = true }
 
 ```
 
+### Upstream Embassy RP HAL
+
+```toml
+[dependencies]
+embassy-rp = { version = "0.10" }
+hazard3-l9110-motor = { version = "0.2", default-features = false, features = ["hal-upstream", "rp235xa"] }
+defmt = { version = "1.0", optional = true }
+```
+
+Only one HAL feature should be enabled: `hal-hazard3` or `hal-upstream`.
+
 ---
 
+# License
 
-# 📜 Licence
-GPL-2.0-or-later — Copyright (C) 2026 Jorge Andre Castro.
+MIT OR Apache-2.0 — Copyright (C) 2026 Jorge Andre Castro.
