@@ -1,10 +1,10 @@
 // Copyright (C) 2026 Jorge Andre Castro
 
-//! # hazard3-l9110-motor
+//! # hasard-l9110-motor
 //!
 //! A `no_std` asynchronous driver for the L9110 dual H-bridge motor controller.
 //! It supports bidirectional control of DC motors and fans on RP2040 and RP2350
-//! targets through either the upstream Embassy HAL or the Hazard3 RP HAL.
+//! targets through either the upstream Embassy HAL or the Hasard RP HAL.
 
 #![no_std]
 #![forbid(unsafe_code)]
@@ -13,11 +13,11 @@ pub mod error;
 
 use error::MotorError;
 
-#[cfg(all(feature = "hal-hazard3", feature = "hal-upstream"))]
-compile_error!("Features `hal-hazard3` and `hal-upstream` are mutually exclusive.");
+#[cfg(all(feature = "hal-hasard", feature = "hal-upstream"))]
+compile_error!("Features `hal-hasard` and `hal-upstream` are mutually exclusive.");
 
-#[cfg(feature = "hal-hazard3")]
-use hazard3_rp_backend::pwm::{Config as PwmConfig, Pwm};
+#[cfg(feature = "hal-hasard")]
+use hasard_rp_backend::pwm::{Config as PwmConfig, Pwm};
 
 #[cfg(feature = "hal-upstream")]
 use embassy_rp::pwm::{Config as PwmConfig, Pwm};

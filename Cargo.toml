@@ -1,36 +1,36 @@
 # Copyright (C) 2026 Jorge Andre Castro
 
 [package]
-name          = "hazard3-l9110-motor"
+name          = "hasard-l9110-motor"
 version       = "0.2.0"
 edition       = "2024"
 authors       = ["Jorge Andre Castro <georgeandrec@gmail.com>"]
-description   = "A no_std asynchronous L9110 H-bridge motor driver for Embassy, with support for RP2040 and RP2350 targets."
+description   = "A no_std asynchronous L9110 H-bridge motor driver for Riscv targets , with support for RP2040 and RP2350 targets , embassy compatible."
 readme        = "README.md"
 license = "MIT OR Apache-2.0"
-repository    = "https://github.com/jorgeandrecastro/hazard3-l9110-motor"
-documentation = "https://docs.rs/hazard3-l9110-motor"
-keywords      = ["hazard3", "pwm", "motor", "l9110", "robotics"]
+repository    = "https://github.com/jorgeandrecastro/hasard-l9110-motor"
+documentation = "https://docs.rs/hasard-l9110-motor"
+keywords      = ["hasard", "pwm", "motor", "l9110", "robotics"]
 categories    = ["embedded", "no-std", "hardware-support"]
 
 [lib]
-name = "hazard3_l9110_motor"
+name = "hasard_l9110_motor"
 path = "src/lib.rs"
 
 [dependencies]
-hazard3-rp-backend = { package = "hazard3-rp", version = "0.2", optional = true }
+hasard-rp-backend = { package = "hasard-rp", version = "0.9", optional = true }
 embassy-rp = { version = "0.10", optional = true }
 defmt      = { version = "1.0", optional = true }
 
 
 [features]
 defmt   = ["dep:defmt"]
-default = ["hal-hazard3", "rp235xa"]
-hal-hazard3 = ["dep:hazard3-rp-backend"]
+default = ["hal-hasard", "rp235xa"]
+hal-hasard = ["dep:hasard-rp-backend"]
 hal-upstream = ["dep:embassy-rp"]
 rp2040 = ["embassy-rp?/rp2040"]
-rp235xa = ["hazard3-rp-backend?/rp235xa", "embassy-rp?/rp235xa"]
-rp235xb = ["hazard3-rp-backend?/rp235xb", "embassy-rp?/rp235xb"]
+rp235xa = ["hasard-rp-backend?/rp235xa", "embassy-rp?/rp235xa"]
+rp235xb = ["hasard-rp-backend?/rp235xb", "embassy-rp?/rp235xb"]
 rp235x = ["rp235xa"]
 
 [profile.release]

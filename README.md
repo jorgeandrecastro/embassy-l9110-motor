@@ -1,12 +1,12 @@
-# hazard3-l9110-motor
+# hasard-l9110-motor
 
-[![Crates.io](https://img.shields.io/crates/v/hazard3-l9110-motor.svg)](https://crates.io/crates/hazard3-l9110-motor)
-[![Documentation](https://img.shields.io/docsrs/hazard3-l9110-motor/latest.svg)](https://docs.rs/hazard3-l9110-motor)
-[![License](https://img.shields.io/crates/l/hazard3-l9110-motor.svg)](LICENSE)
+[![Crates.io](https://img.shields.io/crates/v/hasard-l9110-motor.svg)](https://crates.io/crates/hasard-l9110-motor)
+[![Documentation](https://img.shields.io/docsrs/hasard-l9110-motor/latest.svg)](https://docs.rs/hasard-l9110-motor)
+[![License](https://img.shields.io/crates/l/hasard-l9110-motor.svg)](LICENSE)
 
 **A `no_std` asynchronous driver for controlling DC motors through the L9110 H-bridge.**
 
-Designed for embedded RP2040 and RP2350 targets, this driver supports both the upstream Embassy RP HAL and the Hazard3 RP HAL. It provides precise speed and bidirectional control for small motors and fans without dynamic allocation or unsafe code.
+Designed for embedded RP2040 and RP2350 targets, this driver supports both the upstream Embassy RP HAL and the Hasard RP HAL. It provides precise speed and bidirectional control for small motors and fans without dynamic allocation or unsafe code.
 
 ---
 
@@ -15,7 +15,7 @@ Designed for embedded RP2040 and RP2350 targets, this driver supports both the u
 - **Precise hardware control**: Direct use of native PWM peripherals for linear speed adjustment.
 - **Bidirectional operation**: Forward, reverse, stop, and passive braking.
 - **No allocation or unsafe code**: Suitable for resource-constrained embedded systems.
-- **Dual HAL support**: Choose the upstream `embassy-rp` HAL or the `hazard3-rp` HAL.
+- **Dual HAL support**: Choose the upstream `embassy-rp` HAL or the `hasard-rp` HAL.
 
 ---
 
@@ -37,8 +37,8 @@ The L9110 module requires two PWM control pins. For the best stability, use two 
 Add this to your application:
 
 ```rust
-use hazard3_l9110_motor::{L9110Motor, Direction};
-use hazard3_rp::pwm::{Config as PwmConfig, Pwm};
+use hasard_l9110_motor::{L9110Motor, Direction};
+use hasard_rp::pwm::{Config as PwmConfig, Pwm};
 
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
@@ -76,12 +76,12 @@ async fn main(spawner: Spawner) {
 
 To use this driver in your application, configure your `Cargo.toml` as follows.
 
-### Hazard3 RP HAL
+### Hasard RP HAL
 
 ```toml
 [dependencies]
-hazard3-rp = { version = "0.2" }
-hazard3-l9110-motor = { version = "0.2", default-features = false, features = ["hal-hazard3", "rp235xa"] }
+hasard-rp = { version = "0.9" }
+hasard-l9110-motor = { version = "0.2", default-features = false, features = ["hal-hasard", "rp235xa"] }
 defmt = { version = "1.0", optional = true }
 
 ```
@@ -91,14 +91,14 @@ defmt = { version = "1.0", optional = true }
 ```toml
 [dependencies]
 embassy-rp = { version = "0.10" }
-hazard3-l9110-motor = { version = "0.2", default-features = false, features = ["hal-upstream", "rp235xa"] }
+hasard-l9110-motor = { version = "0.2", default-features = false, features = ["hal-upstream", "rp235xa"] }
 defmt = { version = "1.0", optional = true }
 ```
 
-Only one HAL feature should be enabled: `hal-hazard3` or `hal-upstream`.
+Only one HAL feature should be enabled: `hal-hasard` or `hal-upstream`.
 
 ---
 
 # License
 
-MIT OR Apache-2.0 — Copyright (C) 2026 Jorge Andre Castro.
+MIT OR Apache-2.0  Copyright (C) 2026 Jorge Andre Castro.
